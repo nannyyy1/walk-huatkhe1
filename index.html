@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+
+
+<style>
+body{
+  margin:0;
+  font-family:Georgia, serif;
+  background-image: url("hk.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.paper{
+  width:850px;
+  background:#f9f0d8;
+  padding:40px;
+  border:10px solid #8b6b3e;
+  text-align:center;
+  box-shadow:0 20px 50px rgba(0,0,0,.4);
+}
+
+.title{
+  font-size:48px;
+  letter-spacing:8px;
+}
+
+.subtitle{
+  letter-spacing:4px;
+  opacity:.7;
+}
+
+.stamp-area{
+  display:flex;
+  justify-content:space-around;
+  margin-top:40px;
+}
+
+.stamp{
+  width:140px;
+  height:140px;
+  border-radius:50%;
+  border:4px dashed #7a2a1e;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:bold;
+  color:#7a2a1e;
+  transform:rotate(-8deg);
+}
+
+.stamped{
+  background:#8b1e1e;
+  color:#fff;
+  border:5px solid #4d0f0f;
+  animation: pop .3s ease;
+}
+
+@keyframes pop{
+  from{transform:scale(2);opacity:0;}
+  to{transform:scale(1);opacity:1;}
+}
+
+button{
+  margin-top:35px;
+  padding:15px 45px;
+  font-size:18px;
+  background:#6b3f1d;
+  color:#f9f0d8;
+  border:5px solid #3a1f0d;
+  cursor:pointer;
+}
+
+#overlay{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.75);
+  justify-content:center;
+  align-items:center;
+}
+
+#box{
+  background:#fff1cf;
+  padding:40px;
+  border:6px solid #7a5a33;
+  font-size:26px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="paper">
+  <h1 class="title">เดินหัวตะเข้</h1>
+  <p class="subtitle">ตลาดเก่าหัวตะเข้</p>
+
+  <div class="stamp-area">
+    <div id="w" class="stamp">WORKSHOP</div>
+    <div id="a" class="stamp">ART GALLERY</div>
+    <div id="c" class="stamp">CONTEST</div>
+  </div>
+
+  <button id="spinBtn" onclick="spin()">🎁 สุ่มของรางวัล</button>
+
+  <div id="doneText" style="display:none;margin-top:20px;">
+    ✅ สุ่มรางวัลเรียบร้อยแล้ว
+  </div>
+</div>
+
+<div id="overlay">
+  <div id="box">กำลังสุ่ม...</div>
+</div>
+
+<script>
+const prizes = [
+  "ส่วนสดค่าอาหาร 20 บาท",
+  "คูปองส่วนลดร้านค้า 20 บาท",
+  "ของที่ระลึกจากตลาดหัวตะเข้",
+  "คูปองส่วนลดทำ work shop 10%",
+  "วัตถุมงคลจากศาลเจ้าเซียนแปะโค้ว"
+];
+
+// รีวัน
+const today = new Date().toDateString();
+if(localStorage.getItem("date") !== today){
+  localStorage.clear();
+  localStorage.setItem("date", today);
+}
+
+// ปั๊มสแตมป์จาก QR
+const zone = new URLSearchParams(location.search).get("zone");
+if(zone){
+  localStorage.setItem(zone,"yes");
+}
+
+// แสดงสแตมป์
+["w","a","c"].forEach(z=>{
+  if(localStorage.getItem(z)){
+    document.getElementById(z).classList.add("stamped");
+  }
+});
+
+// ซ่อนปุ่มถ้าเคยสุ่ม
+if(localStorage.getItem("spun")){
+  document.getElementById("spinBtn").style.display="none";
+  document.getElementById("doneText").style.display="block";
+}
+
+function spin(){
+  if(!(localStorage.getItem("w") && localStorage.getItem("a") && localStorage.getItem("c"))){
+    alert("ต้องสะสมแสตมป์ให้ครบก่อน");
+    return;
+  }
+
+  document.getElementById("overlay").style.display="flex";
+
+  let i=0;
+  const run=setInterval(()=>{
+    box.innerText=prizes[i++%prizes.length];
+  },100);
+
+  setTimeout(()=>{
+    clearInterval(run);
+    const win=prizes[Math.floor(Math.random()*prizes.length)];
+    box.innerHTML="🎉 ได้รับรางวัล กรุณานำหน้านี้ในเจ้าหน้าที่ดู<br><b>"+win+"</b>";
+    localStorage.setItem("spun","yes");
+    document.getElementById("spinBtn").style.display="none";
+    document.getElementById("doneText").style.display="block";
+  },3000);
+}
+</script>
+
+</body>
+</html>
+
